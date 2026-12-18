@@ -123,7 +123,11 @@ jobs:
             - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
               if: "matrix.extension != 'intl-extra'"
               working-directory: extra/${{ matrix.extension }}
+              # The checkout carries the security backports, but composer matches the
+              # upstream twig/twig advisories against the version it replaces and would
+              # refuse it, so blocking is turned off for this test install only.
               run: |
+                  composer config policy.advisories.block false || composer config audit.block-insecure false
                   composer config repositories.twig '{"type": "path", "url": "../..", "options": {"symlink": true, "versions": {"se7enxweb/twig": "3.19.99"}}}'
                   for dir in ../*-extra; do
                       name=$(basename "$dir")
