@@ -19,6 +19,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.0'
@@ -70,6 +71,7 @@ jobs:
         continue-on-error: true
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.0'
@@ -139,6 +141,7 @@ jobs:
         continue-on-error: true
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.2'
@@ -165,6 +168,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.4'
