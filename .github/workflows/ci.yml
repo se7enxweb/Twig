@@ -20,6 +20,7 @@ jobs:
         name: "Lint PHP ${{ matrix.php-version }}"
         runs-on: 'ubuntu-latest'
         strategy:
+            fail-fast: false
             matrix:
                 php-version: ['7.2.5', '7.3']
         steps:
@@ -36,6 +37,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '7.4'
@@ -88,6 +90,7 @@ jobs:
         continue-on-error: true
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '7.2.5'
@@ -160,6 +163,7 @@ jobs:
         continue-on-error: true
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.2'
