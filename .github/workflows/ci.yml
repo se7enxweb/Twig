@@ -3,6 +3,8 @@ name: "CI"
 on:
     pull_request:
     push:
+        branches:
+            - '3.19.x'
 
 env:
     SYMFONY_PHPUNIT_DISABLE_RESULT_CACHE: 1
@@ -24,6 +26,8 @@ jobs:
                     - '8.2'
                     - '8.3'
                     - '8.4'
+                    - '8.5'
+                    - '8.6'
 
         steps:
             - name: "Checkout code"
