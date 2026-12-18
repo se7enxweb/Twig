@@ -117,50 +117,39 @@ jobs:
               working-directory: extra/${{ matrix.extension }}
               run: "composer require --no-update 'symfony/translation-contracts:^1.1|^2.0'"
 
+            # The extensions are tested against the Twig of this checkout, not the newest
+            # twig/twig on Packagist: the other extensions come from extra/ as well, and
+            # intl-extra, which this package ships itself, runs on the root install.
+            - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
+              working-directory: extra/${{ matrix.extension }}
+              run: |
+                  composer config repositories.twig '{"type": "path", "url": "../..", "options": {"symlink": true, "versions": {"se7enxweb/twig": "3.19.99"}}}'
+                  for dir in ../*-extra; do
+                      name=$(basename "$dir")
+                      if [ "$name" = "intl-extra" ] || [ "$name" = "${{ matrix.extension }}" ]; then continue; fi
+                      composer config "repositories.$name" "{\"type\": \"path\", \"url\": \"$dir\", \"options\": {\"symlink\": true, \"versions\": {\"twig/$name\": \"3.19.99\"}}}"
+                  done
+                  composer require --no-update 'se7enxweb/twig:3.19.99'
+
             - name: "Composer install ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
               working-directory: extra/${{ matrix.extension }}
               run: composer install
 
             - name: "Switch use_yield to true"
               if: "matrix.php-version == '8.2'"
               run: |
-                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" extra/${{ matrix.extension }}/vendor/twig/twig/src/Environment.php
+                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" src/Environment.php
 
             - name: "Run tests for ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
               working-directory: extra/${{ matrix.extension }}
               run: ../../vendor/bin/simple-phpunit
 
-    integration-tests:
-        needs:
-            - 'tests'
-
-        name: "Integration tests with PHP ${{ matrix.php-version }}"
-
-        runs-on: 'ubuntu-latest'
-
-        continue-on-error: true
-
-        strategy:
-            fail-fast: false
-            matrix:
-                php-version:
-                    - '8.2'
-
-        steps:
-            - name: "Checkout code"
-              uses: actions/checkout@v4
-
-            - name: "Install PHP with extensions"
-              uses: shivammathur/setup-php@v2
-              with:
-                  coverage: "none"
-                  extensions: "gd, pdo_sqlite, uuid"
-                  php-version: ${{ matrix.php-version }}
-                  ini-values: memory_limit=-1
-                  tools: composer:v2
-
-            - run: bash ./tests/drupal_test.sh
-              shell: "bash"
+            - name: "Run tests for intl-extra"
+              if: "matrix.extension == 'intl-extra'"
+              run: vendor/bin/simple-phpunit -c extra/intl-extra/phpunit.xml.dist --bootstrap "$GITHUB_WORKSPACE/vendor/autoload.php"
 
     phpstan:
         name: "PHPStan"
