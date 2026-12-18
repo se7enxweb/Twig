@@ -139,6 +139,14 @@ jobs:
               working-directory: extra/${{ matrix.extension }}
               run: "composer require --no-update 'symfony/translation-contracts:^1.1|^2.0'"
 
+            # Symfony 6.0, the newest release for PHP 8.0, reached its end of life with
+            # Twig bridge node visitors that still extend a class Twig deprecated in 3.9;
+            # the 5.4 LTS bridge was updated, so PHP 8.0 stays on it.
+            - name: "Keep the Symfony 5.4 LTS Twig bridge on PHP 8.0"
+              if: "matrix.extension == 'twig-extra-bundle' && matrix.php-version == '8.0'"
+              working-directory: extra/${{ matrix.extension }}
+              run: "composer require --no-update 'symfony/twig-bridge:^5.4'"
+
             # The extensions are tested against the Twig of this checkout, not the newest
             # twig/twig on Packagist: the other extensions come from extra/ as well, and
             # intl-extra, which this package ships itself, runs on the root install.
