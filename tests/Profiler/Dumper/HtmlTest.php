@@ -40,7 +40,9 @@ EOF
         $grandchild = new Profile('<img src=x onerror=alert(2)>', Profile::MACRO, '<img src=x onerror=alert(3)>');
 
         $profiles = new \ReflectionProperty(Profile::class, 'profiles');
-        $profiles->setAccessible(true); // needed on PHP 8.0
+        if (\PHP_VERSION_ID < 80100) {
+            $profiles->setAccessible(true);
+        }
         $profiles->setValue($child, [$grandchild]);
         $profiles->setValue($root, [$child]);
 

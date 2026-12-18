@@ -735,6 +735,9 @@ EOF
         $this->assertFalse($twig->getExtension(SandboxExtension::class)->isSandboxed(), 'Sandboxed include() function call should not leave Sandbox enabled when an error occurs.');
     }
 
+    /**
+     * @group legacy
+     */
     public function testSandboxTagIncludeWithPreloadedTemplate()
     {
         $twig = $this->getEnvironment(false, [], [
@@ -744,10 +747,14 @@ EOF
 
         $twig->load('included');
 
+        $this->expectDeprecation('Since twig/twig 3.15: The "sandbox" tag is deprecated in "index" at line 1.');
         $this->expectException(SecurityNotAllowedFilterError::class);
         $twig->load('index')->render([]);
     }
 
+    /**
+     * @group legacy
+     */
     public function testSandboxTagIncludeIgnoreMissingWithPreloadedTemplate()
     {
         $twig = $this->getEnvironment(false, [], [
@@ -757,6 +764,7 @@ EOF
 
         $twig->load('included');
 
+        $this->expectDeprecation('Since twig/twig 3.15: The "sandbox" tag is deprecated in "index" at line 1.');
         $this->expectException(SecurityNotAllowedFilterError::class);
         $twig->load('index')->render([]);
     }
@@ -1197,8 +1205,13 @@ EOF
         $this->assertSame('a,b', $twig->load('1_basic')->render([]));
     }
 
+    /**
+     * @group legacy
+     */
     public function testNonSandboxedSourcePolicyAllowsNonClosureCallable()
     {
+        $this->expectDeprecation('Since twig/twig 3.15: Passing a callable that is not a PHP \Closure as an argument to the "sort" filter is deprecated.');
+
         $sourcePolicy = new class implements \Twig\Sandbox\SourcePolicyInterface {
             public function enableSandbox(Source $source): bool
             {
