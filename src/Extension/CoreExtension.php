@@ -1578,6 +1578,11 @@ final class CoreExtension extends AbstractExtension
         if (/* Template::METHOD_CALL */ 'method' !== $type) {
             $arrayItem = \is_bool($item) || \is_float($item) ? (int) $item : $item;
 
+            // PHP stores a null key as the empty string, and PHP 8.5 deprecates null as an array offset
+            if (null === $arrayItem && (\is_array($object) || $object instanceof \ArrayObject)) {
+                $arrayItem = '';
+            }
+
             if ($sandboxed && $object instanceof \ArrayAccess && !\in_array(get_class($object), self::ARRAY_LIKE_CLASSES, true)) {
                 try {
                     $env->getExtension(SandboxExtension::class)->checkPropertyAllowed($object, $arrayItem, $lineno, $source);
