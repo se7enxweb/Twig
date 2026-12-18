@@ -1,3 +1,13 @@
+# 3.11.6 (2026-12-18, se7enxweb/twig)
+
+Runs on PHP 8.5 and 8.6; tested on PHP 7.4 to 8.6, parse-checked on 7.2.5 and 7.3.
+
+ * The html_attr escaper reads the first byte with `ord($chr[0])` (PHP 8.5)
+ * SafeAnalysisNodeVisitor uses `spl_object_id()` instead of the PHP 8.6-deprecated `spl_object_hash()`
+ * `getAttribute()` looks up a null key on an array or ArrayObject as `''` (PHP 8.5)
+ * Test helpers call `setAccessible()` only below PHP 8.1 and no longer use null array offsets
+ * Intl test fixtures no longer depend on the ICU version
+
 # 3.11.5 (2026-11-25, se7enxweb/twig)
 
 The security fixes of Twig 3.31.0 and 3.31.1 that apply to 3.11, backported for PHP 7.2.5 to 7.4.
