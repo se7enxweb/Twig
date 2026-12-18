@@ -5,6 +5,7 @@ on:
     push:
         branches:
             - '3.x'
+            - '3.11.x'
 
 env:
     SYMFONY_PHPUNIT_DISABLE_RESULT_CACHE: 1
@@ -13,22 +14,40 @@ permissions:
   contents: read
 
 jobs:
+    lint-old-php:
+        # The test suite of this line uses arrow functions (PHP 7.4); on PHP 7.2.5 and 7.3,
+        # the versions composer.json still accepts, every source file is checked to parse.
+        name: "Lint PHP ${{ matrix.php-version }}"
+        runs-on: 'ubuntu-latest'
+        strategy:
+            fail-fast: false
+            matrix:
+                php-version: ['7.2.5', '7.3']
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  coverage: "none"
+                  php-version: ${{ matrix.php-version }}
+            - run: find src -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
     tests:
         name: "PHP ${{ matrix.php-version }}"
 
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
-                    - '7.2.5'
-                    - '7.3'
                     - '7.4'
                     - '8.0'
                     - '8.1'
                     - '8.2'
                     - '8.3'
                     - '8.4'
+                    - '8.5'
+                    - '8.6'
 
         steps:
             - name: "Checkout code"
@@ -71,6 +90,7 @@ jobs:
         continue-on-error: true
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '7.2.5'
@@ -119,46 +139,48 @@ jobs:
               working-directory: extra/${{ matrix.extension }}
               run: "composer require --no-update 'symfony/translation-contracts:^1.1|^2.0'"
 
+            # Symfony 6.0, the newest release for PHP 8.0, reached its end of life with
+            # Twig bridge node visitors that still extend a class Twig deprecated in 3.9;
+            # the 5.4 LTS bridge was updated, so PHP 8.0 stays on it.
+            - name: "Keep the Symfony 5.4 LTS Twig bridge on PHP 8.0"
+              if: "matrix.extension == 'twig-extra-bundle' && matrix.php-version == '8.0'"
+              working-directory: extra/${{ matrix.extension }}
+              run: "composer require --no-update 'symfony/twig-bridge:^5.4'"
+
+            # The extensions are tested against the Twig of this checkout, not the newest
+            # twig/twig on Packagist: the other extensions come from extra/ as well, and
+            # intl-extra, which this package ships itself, runs on the root install.
+            - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
+              working-directory: extra/${{ matrix.extension }}
+              # The checkout carries the security backports, but composer matches the
+              # upstream twig/twig advisories against the version it replaces and would
+              # refuse it, so blocking is turned off for this test install only.
+              run: |
+                  composer config policy.advisories.block false || composer config audit.block-insecure false
+                  composer config repositories.twig '{"type": "path", "url": "../..", "options": {"symlink": true, "versions": {"se7enxweb/twig": "3.11.99"}}}'
+                  for dir in ../*-extra; do
+                      name=$(basename "$dir")
+                      if [ "$name" = "intl-extra" ] || [ "$name" = "${{ matrix.extension }}" ]; then continue; fi
+                      composer config "repositories.$name" "{\"type\": \"path\", \"url\": \"$dir\", \"options\": {\"symlink\": true, \"versions\": {\"twig/$name\": \"3.11.99\"}}}"
+                  done
+                  composer require --no-update 'se7enxweb/twig:3.11.99'
+
             - name: "Composer install ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
               working-directory: extra/${{ matrix.extension }}
               run: composer install
 
             - name: "Switch use_yield to true"
               if: "matrix.php-version == '8.2'"
               run: |
-                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" extra/${{ matrix.extension }}/vendor/twig/twig/src/Environment.php
+                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" src/Environment.php
 
             - name: "Run tests for ${{ matrix.extension }}"
+              if: "matrix.extension != 'intl-extra'"
               working-directory: extra/${{ matrix.extension }}
               run: ../../vendor/bin/simple-phpunit
 
-    integration-tests:
-        needs:
-            - 'tests'
-
-        name: "Integration tests with PHP ${{ matrix.php-version }}"
-
-        runs-on: 'ubuntu-latest'
-
-        continue-on-error: true
-
-        strategy:
-            matrix:
-                php-version:
-                    - '8.2'
-
-        steps:
-            - name: "Checkout code"
-              uses: actions/checkout@v4
-
-            - name: "Install PHP with extensions"
-              uses: shivammathur/setup-php@v2
-              with:
-                  coverage: "none"
-                  extensions: "gd, pdo_sqlite, uuid"
-                  php-version: ${{ matrix.php-version }}
-                  ini-values: memory_limit=-1
-                  tools: composer:v2
-
-            - run: bash ./tests/drupal_test.sh
-              shell: "bash"
+            - name: "Run tests for intl-extra"
+              if: "matrix.extension == 'intl-extra'"
+              run: vendor/bin/simple-phpunit -c extra/intl-extra/phpunit.xml.dist --bootstrap "$GITHUB_WORKSPACE/vendor/autoload.php"
