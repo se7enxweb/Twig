@@ -108,7 +108,9 @@ class IntlExtensionTest extends TestCase
         }
 
         $property = new \ReflectionProperty(IntlExtension::class, 'dateFormatters');
-        $property->setAccessible(true); // needed on PHP 8.0
+        if (\PHP_VERSION_ID < 80100) {
+            $property->setAccessible(true);
+        }
         $cache = $property->getValue($ext);
         $this->assertLessThanOrEqual(100, \count($cache));
         $this->assertSame(
@@ -126,7 +128,9 @@ class IntlExtensionTest extends TestCase
         }
 
         $property = new \ReflectionProperty(IntlExtension::class, 'numberFormatters');
-        $property->setAccessible(true); // needed on PHP 8.0
+        if (\PHP_VERSION_ID < 80100) {
+            $property->setAccessible(true);
+        }
         $cache = $property->getValue($ext);
         $this->assertLessThanOrEqual(100, \count($cache));
         $this->assertGreaterThan(1, \count($cache));
