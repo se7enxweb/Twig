@@ -1,3 +1,13 @@
+# 3.19.3 (2026-12-18, se7enxweb/twig)
+
+Runs on PHP 8.5 and 8.6; tested on PHP 8.0 to 8.6.
+
+ * The html_attr escaper reads the first byte with `ord($chr[0])` (PHP 8.5)
+ * Array keys are looked up as strings, so null and Stringable keys work on PHP 8.5; the missing ArrayAccess key message follows upstream
+ * The lexer decodes octal escapes with `chr(octdec(...) % 256)` (PHP 8.5)
+ * Test helpers call `setAccessible()` only below PHP 8.1 and no longer use null array offsets
+ * Intl test fixtures no longer depend on the ICU version
+
 # 3.19.2 (2026-11-25, se7enxweb/twig)
 
 The security fixes of Twig 3.31.0 and 3.31.1 that apply to 3.19, backported for PHP 8.0.
