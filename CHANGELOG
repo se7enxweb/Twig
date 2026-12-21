@@ -1,3 +1,12 @@
+# 3.19.4 (2026-12-21, se7enxweb/twig)
+
+The security fixes of Twig 3.32.1, backported for PHP 8.0.
+
+ * Fix the blocks of `embed` tags ignoring the strategy of an enclosing `autoescape` tag (CVE-2026-156285)
+ * Fix macros, and blocks defined in macros, ignoring the strategy of an enclosing `autoescape` tag (CVE-2026-156286)
+ * Fix the sandbox being disabled when renders that use the `sandbox` tag or a sandboxed `include()` run interleaved (CVE-2026-156287)
+ * Fix sandbox `__toString()` policy bypass via the array union and arithmetic operators (CVE-2026-156288)
+
 # 3.19.3 (2026-12-18, se7enxweb/twig)
 
 Runs on PHP 8.5 and 8.6; tested on PHP 8.0 to 8.6.
