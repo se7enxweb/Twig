@@ -1412,17 +1412,14 @@ final class CoreExtension extends AbstractExtension
      */
     public static function include(Environment $env, $context, $template, $variables = [], $withContext = true, $ignoreMissing = false, $sandboxed = false): string
     {
-        $alreadySandboxed = false;
         $sandbox = null;
         if ($withContext) {
             $variables = array_merge($context, $variables);
         }
 
-        if ($isSandboxed = $sandboxed && $env->hasExtension(SandboxExtension::class)) {
+        if ($sandboxed && $env->hasExtension(SandboxExtension::class)) {
             $sandbox = $env->getExtension(SandboxExtension::class);
-            if (!$alreadySandboxed = $sandbox->isSandboxed()) {
-                $sandbox->enableSandbox();
-            }
+            $sandbox->enterSandbox();
         }
 
         try {
@@ -1437,8 +1434,8 @@ final class CoreExtension extends AbstractExtension
 
             return $loaded ? $loaded->render($variables) : '';
         } finally {
-            if ($isSandboxed && !$alreadySandboxed) {
-                $sandbox->disableSandbox();
+            if (null !== $sandbox) {
+                $sandbox->leaveSandbox();
             }
         }
     }
