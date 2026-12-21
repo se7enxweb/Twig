@@ -1,5 +1,12 @@
 **Twig 2 is not maintained anymore upstream; se7enxweb/twig carries security fixes for it**
 
+# 2.16.7 (2026-12-21)
+
+ * Fix the blocks of `embed` tags ignoring the strategy of an enclosing `autoescape` tag (CVE-2026-156285)
+ * Fix macros, and blocks defined in macros, ignoring the strategy of an enclosing `autoescape` tag (CVE-2026-156286)
+ * Fix the sandbox being disabled while a render that uses the `sandbox` tag or a sandboxed `include()` runs interleaved with another one (CVE-2026-156287)
+ * Fix sandbox `__toString()` policy bypass via the array union and arithmetic operators (CVE-2026-156288)
+
 # 2.16.6 (2026-11-25)
 
  * Fix sandbox `__toString()` policy bypass via the input of custom tests (CVE-2026-133764)
