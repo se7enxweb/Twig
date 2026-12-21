@@ -21,6 +21,7 @@ use Twig\Node\Expression\ConditionalExpression;
 use Twig\Node\Expression\ConstantExpression;
 use Twig\Node\Expression\FilterExpression;
 use Twig\Node\Expression\InlinePrint;
+use Twig\Node\MacroNode;
 use Twig\Node\ModuleNode;
 use Twig\Node\Node;
 use Twig\Node\PrintNode;
@@ -49,10 +50,13 @@ final class EscaperNodeVisitor extends AbstractNodeVisitor
                 $this->defaultStrategy = $defaultStrategy;
             }
             $this->blocks = [];
+            $this->statusStack = $node->hasAttribute('autoescape') ? [$node->getAttribute('autoescape')] : [];
         } elseif ($node instanceof AutoEscapeNode) {
             $this->statusStack[] = $node->getAttribute('value');
         } elseif ($node instanceof BlockNode) {
-            $this->statusStack[] = isset($this->blocks[$node->getAttribute('name')]) ? $this->blocks[$node->getAttribute('name')] : $this->needEscaping($env);
+            $this->statusStack[] = isset($this->blocks[$node->getAttribute('name')]) ? $this->blocks[$node->getAttribute('name')] : ($node->hasAttribute('autoescape') ? $node->getAttribute('autoescape') : $this->needEscaping($env));
+        } elseif ($node instanceof MacroNode) {
+            $this->statusStack[] = $node->hasAttribute('autoescape') ? $node->getAttribute('autoescape') : $this->needEscaping($env);
         }
 
         return $node;
@@ -74,7 +78,7 @@ final class EscaperNodeVisitor extends AbstractNodeVisitor
             return $this->escapePrintNode($node, $env, $type);
         }
 
-        if ($node instanceof AutoEscapeNode || $node instanceof BlockNode) {
+        if ($node instanceof AutoEscapeNode || $node instanceof BlockNode || $node instanceof MacroNode) {
             array_pop($this->statusStack);
         } elseif ($node instanceof BlockReferenceNode) {
             $this->blocks[$node->getAttribute('name')] = $this->needEscaping($env);

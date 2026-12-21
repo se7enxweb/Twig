@@ -49,6 +49,7 @@ class Parser
     private $embeddedTemplates = [];
     private $varNameSalt = 0;
     private $embeddedTemplateParent;
+    private $autoescapeStack = [];
 
     public function __construct(Environment $env)
     {
@@ -70,6 +71,24 @@ class Parser
         }
     }
 
+    /**
+     * @param string|false $strategy
+     *
+     * @internal
+     */
+    public function pushAutoescapeStrategy($strategy)
+    {
+        $this->autoescapeStack[] = $strategy;
+    }
+
+    /**
+     * @internal
+     */
+    public function popAutoescapeStrategy()
+    {
+        array_pop($this->autoescapeStack);
+    }
+
     public function getVarName()
     {
         return sprintf('__internal_parse_%d', $this->varNameSalt++);
@@ -83,6 +102,11 @@ class Parser
         $vars = get_object_vars($this);
         unset($vars['stack'], $vars['env'], $vars['handlers'], $vars['visitors'], $vars['expressionParser'], $vars['reservedMacroNames'], $vars['varNameSalt']);
         $this->stack[] = $vars;
+
+        // templates embedded in the current one are parsed from the same stream and keep the enclosing autoescape strategy
+        if ($stream !== $this->stream) {
+            $this->autoescapeStack = [];
+        }
 
         // tag handlers
         if (null === $this->handlers) {
@@ -136,6 +160,10 @@ class Parser
         }
 
         $node = new ModuleNode(new BodyNode([$body]), $this->parent, new Node($this->blocks), new Node($this->macros), new Node($this->traits), $this->embeddedTemplates, $stream->getSourceContext());
+
+        if ($this->autoescapeStack) {
+            $node->setAttribute('autoescape', end($this->autoescapeStack));
+        }
 
         $traverser = new NodeTraverser($this->env, $this->visitors);
 
@@ -255,6 +283,10 @@ class Parser
 
     public function setBlock($name, BlockNode $value)
     {
+        if ($this->autoescapeStack) {
+            $value->setAttribute('autoescape', end($this->autoescapeStack));
+        }
+
         $this->blocks[$name] = new BodyNode([$value], [], $value->getTemplateLine());
     }
 
@@ -265,6 +297,10 @@ class Parser
 
     public function setMacro($name, MacroNode $node)
     {
+        if ($this->autoescapeStack) {
+            $node->setAttribute('autoescape', end($this->autoescapeStack));
+        }
+
         $this->macros[$name] = $node;
     }
 

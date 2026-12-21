@@ -1278,17 +1278,14 @@ function twig_test_iterable($value)
  */
 function twig_include(Environment $env, $context, $template, $variables = [], $withContext = true, $ignoreMissing = false, $sandboxed = false)
 {
-    $alreadySandboxed = false;
     $sandbox = null;
     if ($withContext) {
         $variables = array_merge($context, $variables);
     }
 
-    if ($isSandboxed = $sandboxed && $env->hasExtension(SandboxExtension::class)) {
+    if ($sandboxed && $env->hasExtension(SandboxExtension::class)) {
         $sandbox = $env->getExtension(SandboxExtension::class);
-        if (!$alreadySandboxed = $sandbox->isSandboxed()) {
-            $sandbox->enableSandbox();
-        }
+        $sandbox->enterSandbox();
     }
 
     try {
@@ -1303,8 +1300,8 @@ function twig_include(Environment $env, $context, $template, $variables = [], $w
 
         return $loaded ? $loaded->render($variables) : '';
     } finally {
-        if ($isSandboxed && !$alreadySandboxed) {
-            $sandbox->disableSandbox();
+        if (null !== $sandbox) {
+            $sandbox->leaveSandbox();
         }
     }
 }

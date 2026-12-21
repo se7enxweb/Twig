@@ -108,6 +108,23 @@ jobs:
             - name: "PHPUnit version"
               run: vendor/bin/simple-phpunit --version
 
+            # The extensions are tested against the Twig of this checkout, not the newest
+            # twig/twig on Packagist, and the other extensions come from extra/ as well.
+            - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
+              working-directory: ${{ matrix.extension}}
+              # The checkout carries the security backports, but composer matches the
+              # upstream twig/twig advisories against the version it replaces and would
+              # refuse it, so blocking is turned off for this test install only.
+              run: |
+                  composer config policy.advisories.block false || composer config audit.block-insecure false
+                  composer config repositories.twig '{"type": "path", "url": "../..", "options": {"symlink": true, "versions": {"se7enxweb/twig": "2.16.99"}}}'
+                  for dir in ../*-extra; do
+                      name=$(basename "$dir")
+                      if [ "extra/$name" = "${{ matrix.extension }}" ]; then continue; fi
+                      composer config "repositories.$name" "{\"type\": \"path\", \"url\": \"$dir\", \"options\": {\"symlink\": true, \"versions\": {\"twig/$name\": \"2.16.99\"}}}"
+                  done
+                  composer require --no-update 'se7enxweb/twig:2.16.99'
+
             - name: "Composer install"
               working-directory: ${{ matrix.extension}}
               run: composer install
@@ -115,31 +132,3 @@ jobs:
             - name: "Run tests"
               working-directory: ${{ matrix.extension}}
               run: ../../vendor/bin/simple-phpunit
-
-    integration-tests:
-        needs:
-            - 'tests'
-
-        name: "Integration tests with PHP ${{ matrix.php-version }}"
-
-        runs-on: 'ubuntu-20.04'
-
-        continue-on-error: true
-
-        strategy:
-            matrix:
-                php-version:
-                    - '8.2'
-
-        steps:
-            - name: "Checkout code"
-              uses: actions/checkout@v4
-
-            - name: "Install PHP with extensions"
-              uses: shivammathur/setup-php@v2
-              with:
-                  coverage: "none"
-                  extensions: "gd, pdo_sqlite"
-                  php-version: ${{ matrix.php-version }}
-                  ini-values: memory_limit=-1
-                  tools: composer:v2

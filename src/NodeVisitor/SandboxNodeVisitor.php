@@ -17,12 +17,29 @@ use Twig\Node\CheckSecurityNode;
 use Twig\Node\CheckToStringNode;
 use Twig\Node\CoercesChildrenToStringInterface;
 use Twig\Node\Expression\ArrayExpression;
+use Twig\Node\Expression\Binary\AbstractBinary;
+use Twig\Node\Expression\Binary\AndBinary;
+use Twig\Node\Expression\Binary\ConcatBinary;
+use Twig\Node\Expression\Binary\EndsWithBinary;
+use Twig\Node\Expression\Binary\EqualBinary;
+use Twig\Node\Expression\Binary\GreaterBinary;
+use Twig\Node\Expression\Binary\GreaterEqualBinary;
+use Twig\Node\Expression\Binary\InBinary;
+use Twig\Node\Expression\Binary\LessBinary;
+use Twig\Node\Expression\Binary\LessEqualBinary;
+use Twig\Node\Expression\Binary\MatchesBinary;
+use Twig\Node\Expression\Binary\NotEqualBinary;
+use Twig\Node\Expression\Binary\NotInBinary;
+use Twig\Node\Expression\Binary\OrBinary;
 use Twig\Node\Expression\Binary\RangeBinary;
+use Twig\Node\Expression\Binary\StartsWithBinary;
 use Twig\Node\Expression\ConditionalExpression;
 use Twig\Node\Expression\FilterExpression;
 use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Expression\NameExpression;
+use Twig\Node\Expression\Unary\AbstractUnary;
+use Twig\Node\Expression\Unary\NotUnary;
 use Twig\Node\ModuleNode;
 use Twig\Node\Node;
 
@@ -108,7 +125,33 @@ final class SandboxNodeVisitor extends AbstractNodeVisitor
         } elseif ($expr instanceof FilterExpression || $expr instanceof FunctionExpression) {
             // an allowed filter or function may return an object whose __toString() is not allowed
             $node->setNode($name, new CheckToStringNode($expr));
+        } elseif (($expr instanceof AbstractBinary || $expr instanceof AbstractUnary) && !self::returnsBoolOrString($expr)) {
+            // the result of an operator can hold its operands, like the arrays of an array union
+            $node->setNode($name, new CheckToStringNode($expr));
         }
+    }
+
+    /**
+     * Operators whose result is always a boolean or a string cannot hold an object
+     * (Twig 3 marks them with ReturnBoolInterface and ReturnStringInterface).
+     */
+    private static function returnsBoolOrString(Node $expr): bool
+    {
+        return $expr instanceof AndBinary
+            || $expr instanceof OrBinary
+            || $expr instanceof EqualBinary
+            || $expr instanceof NotEqualBinary
+            || $expr instanceof GreaterBinary
+            || $expr instanceof GreaterEqualBinary
+            || $expr instanceof LessBinary
+            || $expr instanceof LessEqualBinary
+            || $expr instanceof InBinary
+            || $expr instanceof NotInBinary
+            || $expr instanceof MatchesBinary
+            || $expr instanceof StartsWithBinary
+            || $expr instanceof EndsWithBinary
+            || $expr instanceof ConcatBinary
+            || $expr instanceof NotUnary;
     }
 
     public function getPriority()
