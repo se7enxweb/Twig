@@ -17,11 +17,13 @@ use Twig\Node\CheckSecurityNode;
 use Twig\Node\CheckToStringNode;
 use Twig\Node\CoercesChildrenToStringInterface;
 use Twig\Node\Expression\ArrayExpression;
+use Twig\Node\Expression\Binary\AbstractBinary;
 use Twig\Node\Expression\Binary\RangeBinary;
 use Twig\Node\Expression\FilterExpression;
 use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Expression\OperatorEscapeInterface;
+use Twig\Node\Expression\Unary\AbstractUnary;
 use Twig\Node\Expression\Unary\SpreadUnary;
 use Twig\Node\Expression\Variable\ContextVariable;
 use Twig\Node\ModuleNode;
@@ -35,6 +37,31 @@ use Twig\Node\Nodes;
  */
 final class SandboxNodeVisitor implements NodeVisitorInterface
 {
+    /**
+     * Operators whose result is a boolean or a string, so it cannot hold an object
+     * (ReturnBoolInterface and ReturnStringInterface in later Twig versions).
+     */
+    private const SCALAR_RESULT_OPERATORS = [
+        \Twig\Node\Expression\Binary\AndBinary::class,
+        \Twig\Node\Expression\Binary\ConcatBinary::class,
+        \Twig\Node\Expression\Binary\EndsWithBinary::class,
+        \Twig\Node\Expression\Binary\EqualBinary::class,
+        \Twig\Node\Expression\Binary\GreaterBinary::class,
+        \Twig\Node\Expression\Binary\GreaterEqualBinary::class,
+        \Twig\Node\Expression\Binary\HasEveryBinary::class,
+        \Twig\Node\Expression\Binary\HasSomeBinary::class,
+        \Twig\Node\Expression\Binary\InBinary::class,
+        \Twig\Node\Expression\Binary\LessBinary::class,
+        \Twig\Node\Expression\Binary\LessEqualBinary::class,
+        \Twig\Node\Expression\Binary\MatchesBinary::class,
+        \Twig\Node\Expression\Binary\NotEqualBinary::class,
+        \Twig\Node\Expression\Binary\NotInBinary::class,
+        \Twig\Node\Expression\Binary\OrBinary::class,
+        \Twig\Node\Expression\Binary\StartsWithBinary::class,
+        \Twig\Node\Expression\Binary\XorBinary::class,
+        \Twig\Node\Expression\Unary\NotUnary::class,
+    ];
+
     private $inAModule = false;
     /** @var array<string, int> */
     private $tags;
@@ -121,7 +148,21 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
             }
         } elseif ($expr instanceof FilterExpression || $expr instanceof FunctionExpression) {
             $node->setNode($name, new CheckToStringNode($expr));
+        } elseif (($expr instanceof AbstractBinary || $expr instanceof AbstractUnary) && !self::returnsScalar($expr)) {
+            // the result of an operator can hold its operands, like the arrays of an array union
+            $node->setNode($name, new CheckToStringNode($expr));
         }
+    }
+
+    private static function returnsScalar(Node $expr): bool
+    {
+        foreach (self::SCALAR_RESULT_OPERATORS as $class) {
+            if ($expr instanceof $class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getPriority(): int

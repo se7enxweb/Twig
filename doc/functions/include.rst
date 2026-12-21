@@ -67,6 +67,13 @@ When including a template created by an end user, you should consider
 
     {{ include('page.html.twig', sandboxed: true) }}
 
+.. warning::
+
+    The ``sandboxed`` argument isn't safe when templates of the same
+    environment are rendered concurrently in one process, like in fibers or in
+    an asynchronous server. While a template is included with this argument,
+    every other template rendered by the environment is sandboxed too.
+
 Arguments
 ---------
 
