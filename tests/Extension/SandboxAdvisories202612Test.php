@@ -24,7 +24,8 @@ use Twig\TwigFunction;
  * Regression tests of the sandbox fixes backported from Twig 3.32.1
  * (CVE-2026-156287, CVE-2026-156288). The autoescape fixes of the same release
  * (CVE-2026-156285, CVE-2026-156286) are covered by the embed*, macro* and
- * block_in_macro fixtures in tests/Fixtures/tags/autoescape.
+ * block_in_macro fixtures in tests/Fixtures/tags/autoescape and by
+ * EscaperAdvisories202612Test.
  */
 class SandboxAdvisories202612Test extends TestCase
 {
