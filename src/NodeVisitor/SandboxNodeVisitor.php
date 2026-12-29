@@ -24,6 +24,7 @@ use Twig\Node\Expression\FilterExpression;
 use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Expression\NameExpression;
+use Twig\Node\Expression\TestExpression;
 use Twig\Node\Expression\Unary\AbstractUnary;
 use Twig\Node\Expression\Unary\SpreadUnary;
 use Twig\Node\ModuleNode;
@@ -145,8 +146,8 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
             // (Twig 3.11 has no OperatorEscapeInterface, which lists them in later versions)
             $this->wrapNode($expr, 'expr2');
             $this->wrapNode($expr, 'expr3');
-        } elseif ($expr instanceof FilterExpression || $expr instanceof FunctionExpression) {
-            // an allowed filter or function may return an object whose __toString() is not allowed
+        } elseif ($expr instanceof FilterExpression || $expr instanceof FunctionExpression || $expr instanceof TestExpression) {
+            // an allowed filter, function or test may return an object whose __toString() is not allowed
             $node->setNode($name, new CheckToStringNode($expr));
         } elseif (($expr instanceof AbstractBinary || $expr instanceof AbstractUnary) && !\in_array(\get_class($expr), self::SCALAR_RESULT_OPERATORS, true)) {
             // the result of an operator can hold its operands, like the arrays of an array union
