@@ -133,7 +133,7 @@ class ProfileTest extends TestCase
 
 class ProfileTestProbe
 {
-    public static bool $wakeupCalled = false;
+    public static $wakeupCalled = false;
 
     public function __unserialize(array $data): void
     {
