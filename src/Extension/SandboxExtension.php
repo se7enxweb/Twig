@@ -242,7 +242,7 @@ final class SandboxExtension extends AbstractExtension
 
                 $obj[$k] = $cookie;
                 try {
-                    $this->ensureToStringAllowedForArray($v, $lineno, $source, $stack);
+                    $this->ensureToStringAllowedForArray($v, $lineno, $source, $seen, $stack);
                 } finally {
                     $obj[$k] = $v;
                 }

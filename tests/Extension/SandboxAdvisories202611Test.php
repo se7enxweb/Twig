@@ -63,6 +63,50 @@ class SandboxAdvisories202611Test extends TestCase
         $this->assertSame('yes', $twig->load('index')->render(['obj' => new Advisories202611Stringable()]));
     }
 
+    /**
+     * A custom test may return an object, which is printed like the result of a filter or a function.
+     */
+    public function testToStringOnTheResultOfACustomTestIsChecked()
+    {
+        $twig = $this->env(['index' => '{{ 1 is object_test }}']);
+        $twig->addTest(new TwigTest('object_test', function () { return new Advisories202611Stringable(); }));
+
+        try {
+            $twig->load('index')->render([]);
+            $this->fail('The sandbox must check __toString() on the result of a custom test');
+        } catch (SecurityNotAllowedMethodError $e) {
+            $this->assertSame(Advisories202611Stringable::class, $e->getClassName());
+            $this->assertSame('__tostring', $e->getMethodName());
+        }
+    }
+
+    public function testToStringOnTheResultOfACustomTestIsAllowedByThePolicy()
+    {
+        $twig = $this->env(['index' => '{{ 1 is object_test }}'], [], [], [Advisories202611Stringable::class => ['__toString']]);
+        $twig->addTest(new TwigTest('object_test', function () { return new Advisories202611Stringable(); }));
+
+        $this->assertSame('foo', $twig->load('index')->render([]));
+    }
+
+    /**
+     * PHP 7.2 and 7.3 have no ReflectionReference and take another way through nested arrays.
+     */
+    public function testNestedArraysAreChecked()
+    {
+        $twig = $this->env(['index' => '{{ list|join(",") }}'], [], ['join']);
+
+        $this->expectException(SecurityNotAllowedMethodError::class);
+        $twig->load('index')->render(['list' => ['a', ['b', [new Advisories202611Stringable()]]]]);
+    }
+
+    public function testNestedArraysCanBePassedToAFunction()
+    {
+        $twig = $this->env(['index' => '{{ flat(list) }}'], [], [], [], ['flat']);
+        $twig->addFunction(new TwigFunction('flat', function (array $list) { return json_encode($list); }));
+
+        $this->assertSame('["a",["b",["c","d"]],[]]', $twig->load('index')->render(['list' => ['a', ['b', ['c', 'd']], []]]));
+    }
+
     public function testBuiltInTestsThatNeverCoerceTheirInputAreNotWrapped()
     {
         $twig = $this->env(['index' => '{{ obj is iterable ? 1 : 0 }}{{ obj is sequence ? 1 : 0 }}{{ obj is mapping ? 1 : 0 }}']);

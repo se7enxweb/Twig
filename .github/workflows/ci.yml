@@ -14,23 +14,6 @@ permissions:
   contents: read
 
 jobs:
-    lint-old-php:
-        # The test suite of this line uses arrow functions (PHP 7.4); on PHP 7.2.5 and 7.3,
-        # the versions composer.json still accepts, every source file is checked to parse.
-        name: "Lint PHP ${{ matrix.php-version }}"
-        runs-on: 'ubuntu-latest'
-        strategy:
-            fail-fast: false
-            matrix:
-                php-version: ['7.2.5', '7.3']
-        steps:
-            - uses: actions/checkout@v4
-            - uses: shivammathur/setup-php@v2
-              with:
-                  coverage: "none"
-                  php-version: ${{ matrix.php-version }}
-            - run: find src -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
-
     tests:
         name: "PHP ${{ matrix.php-version }}"
 
@@ -40,6 +23,8 @@ jobs:
             fail-fast: false
             matrix:
                 php-version:
+                    - '7.2.5'
+                    - '7.3'
                     - '7.4'
                     - '8.0'
                     - '8.1'
