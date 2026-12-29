@@ -1,3 +1,9 @@
+# 3.11.8 (2026-12-29, se7enxweb/twig)
+
+ * A list in a list can be given to filters and functions on PHP 7.2 and 7.3 when the sandbox extension is registered
+ * The sandbox asks the policy for `__toString()` on objects returned by a custom test, like Twig 3.31.1
+ * The whole test suite runs on PHP 7.2.5 and 7.3
+
 # 3.11.7 (2026-12-21, se7enxweb/twig)
 
 The security fixes of Twig 3.32.1, backported to 3.11 for PHP 7.2.5 to 7.4.
