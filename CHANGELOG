@@ -1,3 +1,7 @@
+# 3.19.5 (2026-12-29, se7enxweb/twig)
+
+ * The sandbox asks the policy for `__toString()` on objects returned by a custom test, like Twig 3.31.1
+
 # 3.19.4 (2026-12-21, se7enxweb/twig)
 
 The security fixes of Twig 3.32.1, backported for PHP 8.0.
