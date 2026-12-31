@@ -3,6 +3,8 @@ name: "CI"
 on:
     pull_request:
     push:
+        branches:
+            - '3.32.x'
 
 env:
     SYMFONY_PHPUNIT_DISABLE_RESULT_CACHE: 1
@@ -17,6 +19,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.1'
@@ -24,6 +27,7 @@ jobs:
                     - '8.3'
                     - '8.4'
                     - '8.5'
+                    - '8.6'
 
         steps:
             - name: "Checkout code"
@@ -64,6 +68,7 @@ jobs:
             SYMFONY_PHPUNIT_VERSION: '11.3'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.2'
@@ -110,6 +115,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.1'
@@ -153,6 +159,22 @@ jobs:
               working-directory: extra/${{ matrix.extension }}
               run: composer remove --dev --no-update tempest/markdown
 
+            # The extensions are tested against the Twig of this checkout, and the other extensions
+            # come from extra/ as well. This package replaces intl-extra, so the root package of
+            # that test gets a name of its own.
+            - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
+              working-directory: extra/${{ matrix.extension }}
+              run: |
+                  composer config name "se7enxweb/test-${{ matrix.extension }}"
+                  composer config repositories.twig '{"type": "path", "url": "../..", "options": {"symlink": true, "versions": {"se7enxweb/twig": "3.32.99"}}}'
+                  for dir in ../*-extra; do
+                      name=$(basename "$dir")
+                      if [ "$name" = "intl-extra" ] || [ "$name" = "${{ matrix.extension }}" ]; then continue; fi
+                      composer config "repositories.$name" "{\"type\": \"path\", \"url\": \"$dir\", \"options\": {\"symlink\": true, \"versions\": {\"twig/$name\": \"3.32.99\"}}}"
+                  done
+                  composer remove --no-update twig/twig
+                  composer require --no-update 'se7enxweb/twig:3.32.99'
+
             - name: "Composer install ${{ matrix.extension }}"
               working-directory: extra/${{ matrix.extension }}
               run: composer install
@@ -160,7 +182,7 @@ jobs:
             - name: "Switch use_yield to true"
               if: "matrix.php-version == '8.2'"
               run: |
-                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" extra/${{ matrix.extension }}/vendor/twig/twig/src/Environment.php
+                  sed -i -e "s/'use_yield' => false/'use_yield' => true/" src/Environment.php
 
             - name: "Run tests for ${{ matrix.extension }}"
               working-directory: extra/${{ matrix.extension }}
@@ -178,6 +200,7 @@ jobs:
         runs-on: 'ubuntu-latest'
 
         strategy:
+            fail-fast: false
             matrix:
                 php-version:
                     - '8.5'
