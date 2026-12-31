@@ -1,3 +1,9 @@
+# 3.32.1 (se7enxweb/twig)
+
+Twig 3.32.1, published as `se7enxweb/twig` for PHP 8.1 and later.
+
+ * The package replaces `twig/twig` and `twig/intl-extra` at its own version and ships the intl extension
+
 # 3.32.1 (2026-12-21)
 
  * Fix a security issue in the sandbox mode allowing operators like the array union `+` to call `__toString()` on objects without checking the policy
