@@ -160,7 +160,7 @@ jobs:
               run: composer remove --dev --no-update tempest/markdown
 
             # The extensions are tested against the Twig of this checkout, and the other extensions
-            # come from extra/ as well. This package replaces intl-extra, so the root package of
+            # come from extra/ as well. This package provides intl-extra, so the root package of
             # that test gets a name of its own.
             - name: "Use the Twig of this checkout for ${{ matrix.extension }}"
               working-directory: extra/${{ matrix.extension }}
