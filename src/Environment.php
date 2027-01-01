@@ -44,11 +44,11 @@ use Twig\TokenParser\TokenParserInterface;
  */
 class Environment
 {
-    public const VERSION = '3.19.5';
-    public const VERSION_ID = 31905;
+    public const VERSION = '3.19.6';
+    public const VERSION_ID = 31906;
     public const MAJOR_VERSION = 3;
     public const MINOR_VERSION = 19;
-    public const RELEASE_VERSION = 5;
+    public const RELEASE_VERSION = 6;
     public const EXTRA_VERSION = '';
 
     private $charset;

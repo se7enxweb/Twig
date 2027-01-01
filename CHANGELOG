@@ -1,3 +1,7 @@
+# 3.19.6 (2027-01-01, se7enxweb/twig)
+
+ * Provide `twig/twig` and `twig/intl-extra` instead of replacing them, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
+
 # 3.19.5 (2026-12-29, se7enxweb/twig)
 
  * The sandbox asks the policy for `__toString()` on objects returned by a custom test, like Twig 3.31.1
