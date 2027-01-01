@@ -34,6 +34,9 @@ use Twig\TemplateWrapper;
  *
  *     {{ include(template_from_string("Hello {{ name }}")) }}
  *
+ * Never expose `template_from_string` to untrusted template
+ * authors (like in a sandboxed environment). See the docs for more details.
+ *
  * @param string $template A template as a string or object implementing __toString()
  * @param string $name     An optional name of the template to be used in error messages
  *

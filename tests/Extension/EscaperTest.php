@@ -174,6 +174,21 @@ class Twig_Tests_Extension_EscaperTest extends TestCase
         }
     }
 
+    public function testHtmlAttributeEscapingOfAMultibyteCharacterTriggersNoNotice()
+    {
+        $twig = new Environment($this->createMock(LoaderInterface::class));
+        set_error_handler(function ($type, $message, $file, $line) {
+            throw new \ErrorException($message, 0, $type, $file, $line);
+        });
+        try {
+            $escaped = twig_escape_filter($twig, 'é', 'html_attr');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame('&#x00E9;', $escaped);
+    }
+
     public function testJavascriptEscapingConvertsSpecialChars()
     {
         $twig = new Environment($this->createMock(LoaderInterface::class));

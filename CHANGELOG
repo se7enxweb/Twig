@@ -1,5 +1,14 @@
 **Twig 2 is not maintained anymore upstream; se7enxweb/twig carries security fixes for it**
 
+# 2.16.9 (2027-01-01)
+
+ * Use `spl_object_id()` where PHP has it, because PHP 8.6 deprecates `spl_object_hash()`
+ * Look up a null key of an array or an `ArrayObject` as the empty string where `strict_variables` is on and in the `defined` test: no deprecation notice on PHP 8.5 and later; templates compiled with `strict_variables` off still give it
+ * Escape characters of more than one byte for HTML attributes without a deprecation notice on PHP 8.5 and later
+ * Document `template_from_string` caveats in a sandboxed environment
+ * Provide `twig/twig` instead of replacing it, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
+ * The HTML dump of the profiler writes template, block and macro names as text, and a stored profile restores objects of the profiler only, like Twig 3.26
+
 # 2.16.8 (2026-12-29)
 
  * The sandbox asks the policy for `__toString()` on objects returned by a custom test, like Twig 3.31.1

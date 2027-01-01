@@ -23,8 +23,11 @@
             "role": "Project Founder"
         }
     ],
-    "replace": {
+    "provide": {
         "twig/twig": "self.version"
+    },
+    "conflict": {
+        "twig/twig": "*"
     },
     "require": {
         "php": ">=7.1.3",
