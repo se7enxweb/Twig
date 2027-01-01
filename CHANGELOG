@@ -1,4 +1,4 @@
-# 3.19.6 (unreleased, se7enxweb/twig)
+# 3.19.6 (2027-01-01, se7enxweb/twig)
 
  * Provide `twig/twig` and `twig/intl-extra` instead of replacing them, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
 
