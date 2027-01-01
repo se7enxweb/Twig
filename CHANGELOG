@@ -1,3 +1,7 @@
+# 3.32.2 (unreleased, se7enxweb/twig)
+
+ * Provide `twig/twig` and `twig/intl-extra` instead of replacing them, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
+
 # 3.32.1 (se7enxweb/twig)
 
 Twig 3.32.1, published as `se7enxweb/twig` for PHP 8.1 and later.
