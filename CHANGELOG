@@ -1,9 +1,9 @@
 **Twig 2 is not maintained anymore upstream; se7enxweb/twig carries security fixes for it**
 
-# 2.16.9 (unreleased)
+# 2.16.9 (2027-01-01)
 
  * Use `spl_object_id()` where PHP has it, because PHP 8.6 deprecates `spl_object_hash()`
- * Read a null key from an array or an `ArrayObject` without a deprecation notice on PHP 8.5 and later
+ * Look up a null key of an array or an `ArrayObject` as the empty string where `strict_variables` is on and in the `defined` test: no deprecation notice on PHP 8.5 and later; templates compiled with `strict_variables` off still give it
  * Escape characters of more than one byte for HTML attributes without a deprecation notice on PHP 8.5 and later
  * Document `template_from_string` caveats in a sandboxed environment
  * Provide `twig/twig` instead of replacing it, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
