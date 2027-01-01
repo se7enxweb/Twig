@@ -3,6 +3,7 @@
 # 2.16.9 (unreleased)
 
  * Use `spl_object_id()` where PHP has it, because PHP 8.6 deprecates `spl_object_hash()`
+ * Read a null key from an array or an `ArrayObject` without a deprecation notice on PHP 8.5 and later
  * Escape characters of more than one byte for HTML attributes without a deprecation notice on PHP 8.5 and later
  * Document `template_from_string` caveats in a sandboxed environment
  * Provide `twig/twig` instead of replacing it, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again

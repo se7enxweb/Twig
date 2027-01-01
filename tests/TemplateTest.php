@@ -157,6 +157,58 @@ class TemplateTest extends TestCase
         $template->displayBlock('foo', [], ['foo' => [new TemplateForTest($twig, 'index.twig'), 'block_foo']], false);
     }
 
+    /**
+     * @dataProvider getNullKeyCases
+     */
+    public function testGetAttributeWithANullKeyTriggersNoNotice($object, bool $strict, bool $isDefinedTest, $expected, string $error = '')
+    {
+        $twig = new Environment($this->createMock(LoaderInterface::class), ['strict_variables' => $strict]);
+        $source = (new TemplateForTest($twig))->getSourceContext();
+
+        set_error_handler(function ($type, $message, $file, $line) {
+            throw new \ErrorException($message, 0, $type, $file, $line);
+        });
+        try {
+            $value = twig_get_attribute($twig, $source, $object, null, [], Template::ARRAY_CALL, $isDefinedTest);
+            $this->assertSame('', $error);
+            $this->assertSame($expected, $value);
+        } catch (RuntimeError $e) {
+            $this->assertSame($error, $e->getRawMessage());
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function getNullKeyCases()
+    {
+        $with = ['' => 'EmptyString', 'a' => 'A'];
+        $without = ['a' => 'A'];
+
+        foreach ([true, false] as $strict) {
+            $mode = $strict ? 'strict' : 'not strict';
+            yield "array with an empty key, $mode" => [$with, $strict, false, 'EmptyString'];
+            yield "array with an empty key, is defined, $mode" => [$with, $strict, true, true];
+            yield "array without one, is defined, $mode" => [$without, $strict, true, false];
+            yield "ArrayObject with an empty key, $mode" => [new \ArrayObject($with), $strict, false, 'EmptyString'];
+            yield "ArrayObject with an empty key, is defined, $mode" => [new \ArrayObject($with), $strict, true, true];
+            yield "ArrayObject without one, is defined, $mode" => [new \ArrayObject($without), $strict, true, false];
+        }
+        yield 'array without an empty key, not strict' => [$without, false, false, null];
+        yield 'array without an empty key, strict' => [$without, true, false, null, 'Key "" for array with keys "a" does not exist.'];
+        yield 'empty array, strict' => [[], true, false, null, 'Key "" does not exist as the array is empty.'];
+        yield 'ArrayObject without an empty key, not strict' => [new \ArrayObject($without), false, false, null];
+        yield 'ArrayObject without an empty key, strict' => [new \ArrayObject($without), true, false, null, 'Key "" in object with ArrayAccess of class "ArrayObject" does not exist.'];
+    }
+
+    public function testGetAttributeKeepsANullKeyForOtherArrayAccessObjects()
+    {
+        $twig = new Environment($this->createMock(LoaderInterface::class));
+        $object = new TemplateArrayAccessKeyRecorder();
+
+        $this->assertSame('value', twig_get_attribute($twig, (new TemplateForTest($twig))->getSourceContext(), $object, null, [], Template::ARRAY_CALL));
+        $this->assertSame([null, null], $object->keys);
+    }
+
     public function testGetAttributeOnArrayWithConfusableKey()
     {
         $twig = new Environment($this->createMock(LoaderInterface::class));
@@ -177,7 +229,7 @@ class TemplateTest extends TestCase
         }
         $this->assertSame('FloatButString', $array['1.5']);
         $this->assertSame('IntegerButStringWithLeadingZeros', $array['01']);
-        $this->assertSame('EmptyString', $array[null]);
+        $this->assertSame('EmptyString', $array['']);
 
         $this->assertSame('Zero', twig_get_attribute($twig, $template->getSourceContext(), $array, false), 'false is treated as 0 when accessing an array (equals PHP behavior)');
         $this->assertSame('One', twig_get_attribute($twig, $template->getSourceContext(), $array, true), 'true is treated as 1 when accessing an array (equals PHP behavior)');
@@ -754,5 +806,33 @@ class TemplateMagicMethodExceptionObject
     public function __call($method, $arguments)
     {
         throw new \BadMethodCallException(sprintf('Unknown method "%s".', $method));
+    }
+}
+
+class TemplateArrayAccessKeyRecorder implements \ArrayAccess
+{
+    public $keys = [];
+
+    public function offsetExists($name): bool
+    {
+        $this->keys[] = $name;
+
+        return true;
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetGet($name)
+    {
+        $this->keys[] = $name;
+
+        return 'value';
+    }
+
+    public function offsetSet($name, $value): void
+    {
+    }
+
+    public function offsetUnset($name): void
+    {
     }
 }
