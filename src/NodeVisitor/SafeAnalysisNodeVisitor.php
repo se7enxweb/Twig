@@ -33,7 +33,7 @@ final class SafeAnalysisNodeVisitor extends AbstractNodeVisitor
 
     public function getSafe(Node $node)
     {
-        $hash = spl_object_hash($node);
+        $hash = $this->getKey($node);
         if (!isset($this->data[$hash])) {
             return;
         }
@@ -51,9 +51,19 @@ final class SafeAnalysisNodeVisitor extends AbstractNodeVisitor
         }
     }
 
+    /**
+     * The key of a node in $data. PHP 8.6 deprecates spl_object_hash(), PHP 7.1 has no spl_object_id().
+     *
+     * @return int|string
+     */
+    private function getKey(Node $node)
+    {
+        return \PHP_VERSION_ID >= 70200 ? spl_object_id($node) : spl_object_hash($node);
+    }
+
     private function setSafe(Node $node, array $safe)
     {
-        $hash = spl_object_hash($node);
+        $hash = $this->getKey($node);
         if (isset($this->data[$hash])) {
             foreach ($this->data[$hash] as &$bucket) {
                 if ($bucket['key'] === $node) {
