@@ -1,5 +1,10 @@
 **Twig 2 is not maintained anymore upstream; se7enxweb/twig carries security fixes for it**
 
+# 2.16.9 (unreleased)
+
+ * Provide `twig/twig` instead of replacing it, and conflict with the original: packages that ask for `twig/twig` can be installed with this one again
+ * The HTML dump of the profiler writes template, block and macro names as text, and a stored profile restores objects of the profiler only, like Twig 3.26
+
 # 2.16.8 (2026-12-29)
 
  * The sandbox asks the policy for `__toString()` on objects returned by a custom test, like Twig 3.31.1
